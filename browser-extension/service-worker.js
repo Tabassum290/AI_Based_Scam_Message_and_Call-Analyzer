@@ -4,24 +4,38 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return;
   }
 
-  const emailText =
-    typeof message.text === "string" ? message.text.trim() : "";
+  const subject =
+    typeof message.subject === "string"
+      ? message.subject.trim()
+      : "";
 
-  if (!emailText) {
+  const emailSender =
+    typeof message.sender === "string"
+      ? message.sender.trim()
+      : "";
+
+  const body =
+    typeof message.body === "string"
+      ? message.body.trim()
+      : "";
+
+  if (!body) {
     sendResponse({
       ok: false,
-      error: "No email text provided."
+      error: "Email body is required."
     });
     return;
   }
 
-  fetch("http://127.0.0.1:8000/api/scan", {
+  fetch("http://127.0.0.1:8000/api/scan-email", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      text: emailText.slice(0, 2000)
+      subject: subject,
+      sender: emailSender,
+      body: body
     })
   })
     .then(async (response) => {
@@ -41,10 +55,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     .catch((error) => {
       sendResponse({
         ok: false,
-        error: error.message || "Unable to connect to FraudShield backend."
+        error:
+          error.message ||
+          "Unable to connect to FraudShield Email Scanner."
       });
     });
 
-  // Keep the message channel open for the asynchronous response.
   return true;
 });

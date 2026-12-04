@@ -7,7 +7,7 @@ import certifi
 from datetime import datetime, timedelta, timezone
 
 from dotenv import load_dotenv
-from pymongo import MongoClient
+from pymongo import MongoClient, DESCENDING
 
 load_dotenv()
 
@@ -28,8 +28,12 @@ client = MongoClient(
 
 db = client[DATABASE_NAME]
 
+# Existing collections
 scan_collection = db["scan"]
 reports_collection = db["reports"]
+
+# New collection for Email Scanner history
+email_scan_collection = db["email_scans"]
 
 
 def _now():
@@ -52,6 +56,19 @@ def _report_out(doc: dict) -> dict:
     return out
 
 
+def _email_scan_out(doc: dict) -> dict:
+    """Prepare an email scan history record for API response."""
+
+    out = dict(doc)
+
+    out["id"] = str(out.pop("_id"))
+
+    if isinstance(out.get("created_at"), datetime):
+        out["created_at"] = _iso(out["created_at"])
+
+    return out
+
+
 def ping():
     client.admin.command("ping")
 
@@ -63,17 +80,19 @@ def init():
         scan_collection.create_index("created_at")
         reports_collection.create_index("created_at")
 
+        email_scan_collection.create_index(
+            [("created_at", DESCENDING)]
+        )
+
     except Exception as e:
         print(f"WARNING: could not reach MongoDB at startup: {e}")
 
 
 def log_scan(summary: str, result: dict):
     """
-    Privacy-conscious scan logging.
+    Existing privacy-conscious message scan logging.
 
-    Never store email text, message snippets, sender,
-    subject, URLs, phone numbers, or OTP codes.
-    Only prediction metadata is stored.
+    Never store message content or personal information.
     """
 
     scan_collection.insert_one({
@@ -87,12 +106,41 @@ def log_scan(summary: str, result: dict):
     })
 
 
+def log_email_scan(result: dict):
+    """
+    Store Email Scanner prediction metadata only.
+
+    Never store email subject, sender, body,
+    URLs, passwords, or OTP codes.
+    """
+
+    doc = {
+        "created_at": _now(),
+        "verdict": result["verdict"],
+        "scam_probability": result["scam_probability"],
+        "scam_category": result["scam_category"],
+        "scam_category_label": result["scam_category_label"],
+        "category_probability": result["category_probability"],
+        "model": result.get("model", "email-scam-model"),
+    }
+
+    email_scan_collection.insert_one(doc)
+
+
+def list_email_scans(limit: int = 100) -> list:
+    """Return recent email scan history."""
+
+    return [
+        _email_scan_out(doc)
+        for doc in email_scan_collection.find()
+        .sort("created_at", DESCENDING)
+        .limit(limit)
+    ]
+
+
 def add_report(r: dict) -> dict:
     """
     Store user-submitted reports.
-
-    Note: Report data may contain information supplied
-    by the user, so this is separate from automatic scans.
     """
 
     doc = {
@@ -101,7 +149,8 @@ def add_report(r: dict) -> dict:
         "created_at": _now()
     }
 
-    reports_collection.insert_one(doc)
+    result = reports_collection.insert_one(doc)
+    doc["_id"] = result.inserted_id
 
     return _report_out(doc)
 
@@ -182,7 +231,6 @@ def stats(tz_offset_minutes: int = 0):
         ])
     ]
 
-    # Do not expose old message snippets in the dashboard.
     recent = [
         {
             "id": str(d["_id"]),

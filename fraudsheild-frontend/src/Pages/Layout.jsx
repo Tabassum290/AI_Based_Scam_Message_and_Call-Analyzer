@@ -1,10 +1,13 @@
 
 import { useState, useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+
 const LINKS = [
   ["/", "Home"],
   ["/dashboard", "Dashboard"],
   ["/scan", "Messages"],
+  ["/email-scan", "Email Scanner"],
+  ["/email-history", "Email History"],
   ["/reports", "Reports"],
   ["/about", "About"],
 ];
@@ -20,7 +23,11 @@ export default function Layout() {
   }, [dark]);
 
   const closeDrawer = () => {
-    document.getElementById("nav-drawer").checked = false;
+    const drawer = document.getElementById("nav-drawer");
+
+    if (drawer) {
+      drawer.checked = false;
+    }
   };
 
   return (
@@ -72,8 +79,8 @@ export default function Layout() {
                 className={({ isActive }) =>
                   `rounded-lg px-3 py-2 font-medium transition text-white ${
                     isActive
-                      ? "bg-primary-content/15" 
-                      : "hover:bg-primary-content/10 hover:opacity-200 "
+                      ? "bg-primary-content/15"
+                      : "hover:bg-primary-content/10 hover:opacity-200"
                   }`
                 }
               >

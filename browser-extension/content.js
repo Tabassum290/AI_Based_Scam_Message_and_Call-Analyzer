@@ -6,7 +6,6 @@
   let lastScannedFingerprint = "";
   let latestRequestId = 0;
 
-  // Check whether an element is visible.
   function isVisible(element) {
     return (
       element &&
@@ -15,7 +14,7 @@
     );
   }
 
-  // Detect the currently opened Gmail email.
+  // Extract the currently opened Gmail email.
   function getOpenedEmail() {
     const bodies = Array.from(
       document.querySelectorAll(".a3s")
@@ -30,8 +29,7 @@
     }
 
     const subject =
-      document.querySelector("h2.hP")?.innerText?.trim() ||
-      "No subject";
+      document.querySelector("h2.hP")?.innerText?.trim() || "";
 
     let senderElement = null;
     let parent = bodyElement.closest(".gs, .adn, .h7");
@@ -57,25 +55,22 @@
     const sender =
       senderElement?.getAttribute("email") ||
       senderElement?.innerText?.trim() ||
-      "Unknown sender";
+      "";
 
     const body = bodyElement.innerText.trim();
 
-    const text = [
-      `Subject: ${subject}`,
-      `From: ${sender}`,
-      "",
-      body
-    ].join("\n");
+    if (!body) {
+      return null;
+    }
 
     return {
       subject,
       sender,
-      text
+      body
     };
   }
 
-  // Create the professional FraudShield panel.
+  // Create the FraudShield result panel.
   function createPanel() {
     let panel = document.getElementById(PANEL_ID);
 
@@ -90,7 +85,7 @@
         position: fixed;
         top: 90px;
         right: 20px;
-        width: 330px;
+        width: 340px;
         max-width: calc(100vw - 40px);
         max-height: calc(100vh - 120px);
         overflow-y: auto;
@@ -172,6 +167,15 @@
       #${PANEL_ID} .fs-details p:last-child {
         border-bottom: none;
       }
+
+      #${PANEL_ID} .fs-notice {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        background: #f9fafb;
+        color: #667085;
+        font-size: 11px;
+      }
     `;
 
     document.head.appendChild(style);
@@ -189,10 +193,7 @@
     const closeButton = document.createElement("button");
     closeButton.className = "fs-close";
     closeButton.textContent = "×";
-    closeButton.setAttribute(
-      "aria-label",
-      "Close FraudShield panel"
-    );
+    closeButton.setAttribute("aria-label", "Close FraudShield panel");
 
     closeButton.addEventListener("click", () => {
       panel.style.display = "none";
@@ -207,13 +208,17 @@
     const details = document.createElement("div");
     details.className = "fs-details";
 
-    panel.append(header, status, details);
+    const notice = document.createElement("div");
+    notice.className = "fs-notice";
+    notice.textContent =
+      "AI prediction score is an estimate, not a guarantee. Always verify suspicious emails independently.";
+
+    panel.append(header, status, details, notice);
     document.body.appendChild(panel);
 
     return panel;
   }
 
-  // Update panel content safely.
   function updatePanel(
     statusText,
     detailLines = [],
@@ -236,78 +241,87 @@
     });
   }
 
-  // Display the AI scan result.
+  // Display the response from the Email Scam Detection API.
   function showScanResult(data, email) {
-    const verdict = String(data.verdict || "Unknown").toUpperCase();
+    const verdict = String(data.verdict || "UNKNOWN").toUpperCase();
 
-    const isScam =
-      verdict.includes("SCAM") && !verdict.includes("NOT");
+    const isScam = verdict === "SCAM";
+    const isLegitimate =
+      verdict === "LEGITIMATE" || verdict === "LEGIT";
+
+    const displayVerdict = isScam
+      ? "SCAM DETECTED"
+      : isLegitimate
+        ? "LEGITIMATE"
+        : verdict;
 
     const details = [
-      `Subject: ${email.subject}`,
-      `Sender: ${email.sender}`
+      `Subject: ${email.subject || "Not provided"}`,
+      `Sender: ${email.sender || "Not provided"}`
     ];
 
-    if (data.score !== undefined && data.score !== null) {
-      details.push(`Scam score: ${data.score}%`);
+    if (
+      data.scam_probability !== undefined &&
+      data.scam_probability !== null
+    ) {
+      details.push(
+        `Scam probability: ${data.scam_probability}%`
+      );
     }
 
-    if (data.risk_level) {
-      details.push(`Risk level: ${data.risk_level}`);
+    if (data.scam_category_label) {
+      details.push(
+        `Scam category: ${data.scam_category_label}`
+      );
+    } else if (data.scam_category) {
+      details.push(
+        `Scam category: ${data.scam_category}`
+      );
     }
 
-    if (data.type_label || data.type) {
-      details.push(`Category: ${data.type_label || data.type}`);
+    if (
+      data.category_probability !== undefined &&
+      data.category_probability !== null
+    ) {
+      details.push(
+        `Category confidence: ${data.category_probability}%`
+      );
     }
 
-    if (data.message) {
-      details.push(data.message);
-    }
-
-    // Format indicators correctly.
-    if (Array.isArray(data.flags) && data.flags.length > 0) {
-      const flagTexts = data.flags.slice(0, 4).map((flag) => {
-        if (typeof flag === "string") {
-          return flag;
-        }
-
-        return (
-          flag.label ||
-          flag.name ||
-          flag.description ||
-          flag.type ||
-          JSON.stringify(flag)
-        );
-      });
-
-      details.push(`Indicators: ${flagTexts.join(", ")}`);
+    if (data.model) {
+      details.push(`Model: ${data.model}`);
     }
 
     updatePanel(
-      `Result: ${verdict}`,
+      `Result: ${displayVerdict}`,
       details,
-      isScam ? "scam" : "safe"
+      isScam ? "scam" : isLegitimate ? "safe" : "unknown"
     );
   }
 
-  // Send email content to the local FraudShield backend.
+  // Send the opened email to the Email Scanner API.
   function scanOpenedEmail() {
     const email = getOpenedEmail();
 
     if (!email) {
+      latestRequestId++;
+
       const panel = document.getElementById(PANEL_ID);
 
       if (panel) {
         panel.style.display = "none";
       }
 
+      lastScannedFingerprint = "";
       return;
     }
 
-    const emailText = email.text.slice(0, 2000);
-    const fingerprint = emailText;
+    const fingerprint = JSON.stringify({
+      subject: email.subject,
+      sender: email.sender,
+      body: email.body
+    });
 
-    // Avoid scanning the same email repeatedly.
     if (fingerprint === lastScannedFingerprint) {
       return;
     }
@@ -319,15 +333,17 @@
     updatePanel(
       "Analyzing opened email...",
       [
-        `Subject: ${email.subject}`,
-        "Sending content to local FraudShield AI model."
+        `Subject: ${email.subject || "Not provided"}`,
+        "Sending email content to the local FraudShield Email Model."
       ]
     );
 
     chrome.runtime.sendMessage(
       {
         type: "FRAUDSHIELD_SCAN_EMAIL",
-        text: emailText
+        subject: email.subject,
+        sender: email.sender,
+        body: email.body.slice(0, 12000)
       },
       (response) => {
         if (requestId !== latestRequestId) {
@@ -350,8 +366,7 @@
           updatePanel(
             "Scan failed",
             [
-              response?.error ||
-              "Could not scan this email."
+              response?.error || "Could not scan this email."
             ]
           );
 
@@ -364,7 +379,6 @@
   }
 
   // Gmail is a single-page application.
-  // Watch for changes when another email is opened.
   function scheduleScan() {
     clearTimeout(debounceTimer);
 

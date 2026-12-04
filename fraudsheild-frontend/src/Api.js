@@ -1,14 +1,22 @@
-// src/api.js
+
+// src/Api.js
+
 const BASE = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
 async function request(path, options) {
   const res = await fetch(`${BASE}${path}`, options);
+
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.detail || `Request failed (${res.status})`);
   }
+
   return res.json();
 }
+
+// ==========================================
+// MESSAGE SCANNER — EXISTING API
+// ==========================================
 
 export const scanText = (text) =>
   request("/api/scan", {
@@ -17,11 +25,45 @@ export const scanText = (text) =>
     body: JSON.stringify({ text }),
   });
 
+// ==========================================
+// EMAIL SCANNER
+// ==========================================
+
+export const scanEmail = ({ subject, sender, body }) =>
+  request("/api/scan-email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      subject,
+      sender,
+      body,
+    }),
+  });
+
+// ==========================================
+// EMAIL ANALYSIS HISTORY — NEW API
+// ==========================================
+
+export const getEmailHistory = (limit = 100) =>
+  request(`/api/email-history?limit=${limit}`);
+
+// ==========================================
+// EXISTING OCR API
+// ==========================================
+
 export const ocrImage = (file) => {
   const form = new FormData();
   form.append("file", file);
-  return request("/api/ocr", { method: "POST", body: form });
+
+  return request("/api/ocr", {
+    method: "POST",
+    body: form,
+  });
 };
+
+// ==========================================
+// REPORT APIs
+// ==========================================
 
 export const createReport = (report) =>
   request("/api/reports", {
@@ -34,7 +76,10 @@ export const getReports = () => request("/api/reports");
 
 export const getStats = () => request("/api/stats");
 
-// Turns the API's [start, end] highlight ranges into segments for rendering
+// ==========================================
+// HIGHLIGHT SEGMENTS — EXISTING FUNCTION
+// ==========================================
+
 export function toSegments(text, highlights = []) {
   const segments = [];
   let pos = 0;
