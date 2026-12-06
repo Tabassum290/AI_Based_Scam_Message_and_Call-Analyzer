@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const FEATURES = [
@@ -57,16 +58,30 @@ const FAQ = [
     "Users can provide an email body and optionally add its subject and sender address. The system analyzes the information and displays a verdict, scam probability, risk level, and category.",
   ],
   [
-    "Can FraudShield guarantee that an email is safe?",
-    "No. AI detection provides an estimate, not a guarantee. Always verify suspicious messages and emails independently.",
+    "Which email information is required?",
+    "The email body is required for scanning. The subject and sender email address are optional. If a sender address is provided, it must have a valid email format.",
+  ],
+  [
+    "What does Scam Probability mean?",
+    "Scam Probability represents the model's estimated likelihood that the analyzed content is suspicious. It is an AI-generated estimate, not a guarantee.",
+  ],
+  [
+    "Can FraudShield guarantee that a message or email is safe?",
+    "No. AI detection provides guidance, not a guarantee. Always independently verify suspicious messages and emails before taking action.",
   ],
   [
     "What should I do if I find a suspicious message?",
-    "Avoid clicking unknown links or sharing personal information. Verify the sender and use the reporting feature to help others.",
+    "Avoid clicking unknown links or sharing personal information. Verify the sender and use the reporting feature to help others become aware of possible scams.",
   ],
 ];
 
 export default function About() {
+  const [openFaq, setOpenFaq] = useState(null);
+
+  const toggleFaq = (index) => {
+    setOpenFaq(openFaq === index ? null : index);
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 md:px-10">
 
@@ -104,9 +119,11 @@ export default function About() {
           <p className="text-sm font-bold uppercase tracking-widest text-primary">
             What We Offer
           </p>
+
           <h2 className="font-display mt-2 text-2xl font-bold md:text-3xl">
             Our Key Features
           </h2>
+
           <p className="mt-2 max-w-2xl text-sm opacity-70">
             Explore the tools designed to help users recognize
             suspicious online activities.
@@ -153,6 +170,7 @@ export default function About() {
                 <h3 className="font-display text-base font-bold">
                   {title}
                 </h3>
+
                 <p className="text-sm leading-relaxed opacity-70">
                   {description}
                 </p>
@@ -162,7 +180,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* Interactive FAQ */}
       <section className="mt-12 grid gap-6 md:grid-cols-[1.1fr_.9fr]">
         <div className="card border border-base-300 bg-base-100">
           <div className="card-body">
@@ -174,21 +192,48 @@ export default function About() {
               Frequently Asked Questions
             </h2>
 
-            <div className="mt-3 grid gap-2">
-              {FAQ.map(([question, answer]) => (
-                <div
-                  key={question}
-                  className="collapse collapse-arrow border border-base-300 bg-base-200"
-                >
-                  <input type="checkbox" aria-label={question} />
-                  <div className="collapse-title font-semibold">
-                    {question}
+            <p className="text-sm opacity-65">
+              Find answers to common questions about FraudShield.
+            </p>
+
+            <div className="mt-3 grid gap-3">
+              {FAQ.map(([question, answer], index) => {
+                const isOpen = openFaq === index;
+
+                return (
+                  <div
+                    key={question}
+                    className="overflow-hidden rounded-xl border border-base-300 bg-base-200"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleFaq(index)}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${index}`}
+                      className="flex w-full items-center justify-between gap-4 p-4 text-left font-semibold transition hover:bg-base-300/60"
+                    >
+                      <span>{question}</span>
+
+                      <span
+                        className={`shrink-0 text-lg transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      >
+                        ▼
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div
+                        id={`faq-answer-${index}`}
+                        className="border-t border-base-300 px-4 py-4 text-sm leading-relaxed opacity-80"
+                      >
+                        {answer}
+                      </div>
+                    )}
                   </div>
-                  <div className="collapse-content text-sm leading-relaxed opacity-80">
-                    <p>{answer}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
