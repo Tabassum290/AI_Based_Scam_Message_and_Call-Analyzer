@@ -2,8 +2,8 @@
 {
   "manifest_version": 3,
   "name": "FraudShield - Gmail Email Scanner",
-  "version": "1.1.0",
-  "description": "Automatically scans opened Gmail emails using the local FraudShield AI model.",
+  "version": "1.2.0",
+  "description": "Automatically scans opened Gmail emails using the FraudShield AI model.",
 
   "permissions": [
     "storage"
@@ -27,8 +27,7 @@
       "js": [
         "content.js"
       ],
-      "run_at": "document_idle",
-      "world": "ISOLATED"
+      "run_at": "document_idle"
     }
   ],
 

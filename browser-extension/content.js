@@ -1,40 +1,109 @@
 
 (() => {
-  const PANEL_ID = "fraudshield-gmail-panel";
+  "use strict";
 
-  let debounceTimer = null;
-  let lastScannedFingerprint = "";
+  // ============================================
+  // FRAUDSHIELD GMAIL CONTENT SCRIPT
+  // ============================================
+
+  const PANEL_ID = "fraudshield-gmail-panel";
+  const STYLE_ID = "fraudshield-gmail-style";
+  const MESSAGE_TYPE = "FRAUDSHIELD_SCAN_EMAIL";
+
+  const ROUTE_SETTLE_TIME = 900;
+  const STABILITY_INTERVAL = 350;
+  const MAX_EMAIL_LENGTH = 12000;
+
+  let currentRoute = location.hash;
+  let routeChangedAt = Date.now();
+
+  let scanTimer = null;
+  let stableTimer = null;
+
+  let candidateFingerprint = "";
+  let scannedFingerprint = "";
+
   let latestRequestId = 0;
+  let scanning = false;
+
+  let observer = null;
+  let periodicCheck = null;
+
+  // ============================================
+  // 1. UTILITIES
+  // ============================================
+
+  function log(...args) {
+    console.log("[FraudShield]", ...args);
+  }
 
   function isVisible(element) {
-    return (
+    return Boolean(
       element &&
       element.getClientRects().length > 0 &&
       getComputedStyle(element).visibility !== "hidden"
     );
   }
 
-  // Extract the currently opened Gmail email.
+  function getRoute() {
+    return location.hash || "";
+  }
+
+  function getEmailRouteId() {
+    const hash = getRoute();
+
+    // Gmail message URLs generally contain a message ID
+    // after the mailbox/search route.
+    const parts = hash.split("/").filter(Boolean);
+
+    if (parts.length < 2) {
+      return "";
+    }
+
+    return parts[parts.length - 1];
+  }
+
+  // ============================================
+  // 2. EMAIL EXTRACTION
+  // ============================================
+
   function getOpenedEmail() {
-    const bodies = Array.from(
-      document.querySelectorAll(".a3s")
-    ).filter((element) => {
-      return isVisible(element) && element.innerText.trim().length > 0;
-    });
+    const subjectElement =
+      document.querySelector("h2.hP");
 
-    const bodyElement = bodies[bodies.length - 1];
-
-    if (!bodyElement) {
+    if (!subjectElement || !isVisible(subjectElement)) {
       return null;
     }
 
-    const subject =
-      document.querySelector("h2.hP")?.innerText?.trim() || "";
+    const bodyElements = Array.from(
+      document.querySelectorAll(".a3s")
+    ).filter(element => {
+      return (
+        isVisible(element) &&
+        element.innerText.trim().length > 0
+      );
+    });
+
+    if (!bodyElements.length) {
+      return null;
+    }
+
+    // The last visible body normally belongs to the
+    // currently opened message in the conversation.
+    const bodyElement = bodyElements[bodyElements.length - 1];
+
+    const subject = subjectElement.innerText.trim();
+    const body = bodyElement.innerText.trim();
+
+    if (!body) {
+      return null;
+    }
 
     let senderElement = null;
+
     let parent = bodyElement.closest(".gs, .adn, .h7");
 
-    for (let i = 0; parent && i < 5; i++) {
+    for (let i = 0; parent && i < 6; i++) {
       senderElement = parent.querySelector(".gD[email]");
 
       if (senderElement) {
@@ -57,12 +126,6 @@
       senderElement?.innerText?.trim() ||
       "";
 
-    const body = bodyElement.innerText.trim();
-
-    if (!body) {
-      return null;
-    }
-
     return {
       subject,
       sender,
@@ -70,15 +133,27 @@
     };
   }
 
-  // Create the FraudShield result panel.
-  function createPanel() {
-    let panel = document.getElementById(PANEL_ID);
+  function createFingerprint(email, route) {
+    return JSON.stringify({
+      route,
+      subject: email.subject,
+      sender: email.sender,
+      body: email.body
+    });
+  }
 
-    if (panel) {
-      return panel;
+  // ============================================
+  // 3. PANEL STYLES
+  // ============================================
+
+  function injectStyles() {
+    if (document.getElementById(STYLE_ID)) {
+      return;
     }
 
     const style = document.createElement("style");
+
+    style.id = STYLE_ID;
 
     style.textContent = `
       #${PANEL_ID} {
@@ -96,7 +171,7 @@
         border-radius: 16px;
         padding: 20px;
         z-index: 2147483647;
-        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+        box-shadow: 0 12px 35px rgba(0,0,0,0.16);
         font-family: Arial, sans-serif;
         font-size: 13px;
         line-height: 1.6;
@@ -123,10 +198,6 @@
         font-size: 20px;
         cursor: pointer;
         color: #6b7280;
-      }
-
-      #${PANEL_ID} .fs-close:hover {
-        background: #e5e7eb;
       }
 
       #${PANEL_ID} .fs-status {
@@ -179,6 +250,20 @@
     `;
 
     document.head.appendChild(style);
+  }
+
+  // ============================================
+  // 4. PANEL CREATION AND DISPLAY
+  // ============================================
+
+  function createPanel() {
+    let panel = document.getElementById(PANEL_ID);
+
+    if (panel) {
+      return panel;
+    }
+
+    injectStyles();
 
     panel = document.createElement("div");
     panel.id = PANEL_ID;
@@ -193,7 +278,7 @@
     const closeButton = document.createElement("button");
     closeButton.className = "fs-close";
     closeButton.textContent = "×";
-    closeButton.setAttribute("aria-label", "Close FraudShield panel");
+    closeButton.setAttribute("aria-label", "Close panel");
 
     closeButton.addEventListener("click", () => {
       panel.style.display = "none";
@@ -211,9 +296,10 @@
     const notice = document.createElement("div");
     notice.className = "fs-notice";
     notice.textContent =
-      "AI prediction score is an estimate, not a guarantee. Always verify suspicious emails independently.";
+      "AI prediction is an estimate, not a guarantee. Always verify suspicious emails independently.";
 
     panel.append(header, status, details, notice);
+
     document.body.appendChild(panel);
 
     return panel;
@@ -232,22 +318,62 @@
     panel.querySelector(".fs-status").textContent = statusText;
 
     const details = panel.querySelector(".fs-details");
+
     details.replaceChildren();
 
-    detailLines.forEach((line) => {
+    detailLines.forEach(line => {
       const paragraph = document.createElement("p");
       paragraph.textContent = line;
       details.appendChild(paragraph);
     });
   }
 
-  // Display the response from the Email Scam Detection API.
-  function showScanResult(data, email) {
-    const verdict = String(data.verdict || "UNKNOWN").toUpperCase();
+  function hidePanel() {
+    const panel = document.getElementById(PANEL_ID);
+
+    if (panel) {
+      panel.style.display = "none";
+    }
+  }
+
+  // ============================================
+  // 5. RESET WHEN EMAIL CHANGES
+  // ============================================
+
+  function resetForNewRoute() {
+    latestRequestId++;
+
+    candidateFingerprint = "";
+    scannedFingerprint = "";
+
+    scanning = false;
+
+    clearTimeout(scanTimer);
+    clearTimeout(stableTimer);
+
+    hidePanel();
+
+    log("Gmail navigation detected:", currentRoute);
+  }
+
+  // ============================================
+  // 6. RESULT DISPLAY
+  // ============================================
+
+  function showResult(data, email, requestId) {
+    if (requestId !== latestRequestId) {
+      return;
+    }
+
+    const verdict = String(
+      data?.verdict || "UNKNOWN"
+    ).toUpperCase();
 
     const isScam = verdict === "SCAM";
+
     const isLegitimate =
-      verdict === "LEGITIMATE" || verdict === "LEGIT";
+      verdict === "LEGITIMATE" ||
+      verdict === "LEGIT";
 
     const displayVerdict = isScam
       ? "SCAM DETECTED"
@@ -260,12 +386,9 @@
       `Sender: ${email.sender || "Not provided"}`
     ];
 
-    if (
-      data.scam_probability !== undefined &&
-      data.scam_probability !== null
-    ) {
+    if (data.scam_probability != null) {
       details.push(
-        `Scam probability: ${data.scam_probability}%`
+        `Scam score: ${data.scam_probability}%`
       );
     }
 
@@ -279,10 +402,7 @@
       );
     }
 
-    if (
-      data.category_probability !== undefined &&
-      data.category_probability !== null
-    ) {
+    if (data.category_probability != null) {
       details.push(
         `Category confidence: ${data.category_probability}%`
       );
@@ -299,96 +419,254 @@
     );
   }
 
-  // Send the opened email to the Email Scanner API.
-  function scanOpenedEmail() {
-    const email = getOpenedEmail();
+  // ============================================
+  // 7. SEND REQUEST TO SERVICE WORKER
+  // ============================================
 
-    if (!email) {
-      latestRequestId++;
-
-      const panel = document.getElementById(PANEL_ID);
-
-      if (panel) {
-        panel.style.display = "none";
-      }
-
-      lastScannedFingerprint = "";
-      return;
-    }
-
-    const fingerprint = JSON.stringify({
-      subject: email.subject,
-      sender: email.sender,
-      body: email.body
-    });
-
-    if (fingerprint === lastScannedFingerprint) {
-      return;
-    }
-
-    lastScannedFingerprint = fingerprint;
-
+  function requestScan(email, fingerprint) {
     const requestId = ++latestRequestId;
+
+    scanning = true;
+    scannedFingerprint = fingerprint;
 
     updatePanel(
       "Analyzing opened email...",
       [
         `Subject: ${email.subject || "Not provided"}`,
-        "Sending email content to the local FraudShield Email Model."
+        "FraudShield AI is analyzing this email."
       ]
     );
 
-    chrome.runtime.sendMessage(
-      {
-        type: "FRAUDSHIELD_SCAN_EMAIL",
-        subject: email.subject,
-        sender: email.sender,
-        body: email.body.slice(0, 12000)
-      },
-      (response) => {
-        if (requestId !== latestRequestId) {
-          return;
-        }
+    const runtime = globalThis.chrome?.runtime;
 
-        if (chrome.runtime.lastError) {
-          updatePanel(
-            "Connection error",
-            [
-              chrome.runtime.lastError.message,
-              "Make sure the FraudShield backend is running."
-            ]
-          );
+    if (!runtime || !runtime.sendMessage) {
+      scanning = false;
 
-          return;
-        }
+      updatePanel("Extension connection error", [
+        "Chrome extension context is unavailable.",
+        "Refresh Gmail after reloading the extension."
+      ]);
 
-        if (!response || !response.ok) {
-          updatePanel(
-            "Scan failed",
-            [
+      return;
+    }
+
+    try {
+      runtime.sendMessage(
+        {
+          type: MESSAGE_TYPE,
+          subject: email.subject,
+          sender: email.sender,
+          body: email.body.slice(0, MAX_EMAIL_LENGTH)
+        },
+        response => {
+          // Ignore any old response after navigation.
+          if (requestId !== latestRequestId) {
+            return;
+          }
+
+          scanning = false;
+
+          if (runtime.lastError) {
+            updatePanel("Connection error", [
+              runtime.lastError.message,
+              "Check whether the FraudShield backend is running."
+            ]);
+
+            log("Runtime error:", runtime.lastError.message);
+            return;
+          }
+
+          if (!response || !response.ok) {
+            updatePanel("Scan failed", [
               response?.error || "Could not scan this email."
-            ]
-          );
+            ]);
 
-          return;
+            return;
+          }
+
+          showResult(response.data, email, requestId);
         }
+      );
 
-        showScanResult(response.data, email);
+    } catch (error) {
+      scanning = false;
+
+      if (requestId === latestRequestId) {
+        updatePanel("Connection error", [
+          error.message
+        ]);
       }
+
+      log("Send message failed:", error);
+    }
+  }
+
+  // ============================================
+  // 8. STABLE EMAIL DETECTION
+  // ============================================
+
+  function checkEmail() {
+    if (document.visibilityState === "hidden") {
+      return;
+    }
+
+    const route = getRoute();
+
+    // Detect route changes even if Gmail does not
+    // trigger a useful DOM mutation.
+    if (route !== currentRoute) {
+      currentRoute = route;
+      routeChangedAt = Date.now();
+
+      resetForNewRoute();
+    }
+
+    const email = getOpenedEmail();
+
+    // No opened email: hide the panel.
+    if (!email) {
+      candidateFingerprint = "";
+      scannedFingerprint = "";
+      scanning = false;
+
+      hidePanel();
+      return;
+    }
+
+    const fingerprint = createFingerprint(email, route);
+
+    // Do not repeatedly scan the same email.
+    if (
+      fingerprint === scannedFingerprint ||
+      fingerprint === candidateFingerprint
+    ) {
+      return;
+    }
+
+    candidateFingerprint = fingerprint;
+
+    clearTimeout(stableTimer);
+
+    // Gmail must finish rendering the new message first.
+    const elapsed = Date.now() - routeChangedAt;
+
+    const remainingWait = Math.max(
+      0,
+      ROUTE_SETTLE_TIME - elapsed
     );
+
+    stableTimer = setTimeout(() => {
+      if (document.visibilityState === "hidden") {
+        return;
+      }
+
+      const latestEmail = getOpenedEmail();
+
+      if (!latestEmail) {
+        candidateFingerprint = "";
+        hidePanel();
+        return;
+      }
+
+      const latestRoute = getRoute();
+
+      const latestFingerprint = createFingerprint(
+        latestEmail,
+        latestRoute
+      );
+
+      // If Gmail changed the message while waiting,
+      // process the newest one instead.
+      if (latestFingerprint !== fingerprint) {
+        candidateFingerprint = "";
+        scheduleCheck(100);
+        return;
+      }
+
+      if (latestFingerprint === scannedFingerprint) {
+        return;
+      }
+
+      requestScan(latestEmail, latestFingerprint);
+
+    }, Math.max(STABILITY_INTERVAL, remainingWait));
   }
 
-  // Gmail is a single-page application.
-  function scheduleScan() {
-    clearTimeout(debounceTimer);
+  // ============================================
+  // 9. SCHEDULER
+  // ============================================
 
-    debounceTimer = setTimeout(() => {
-      scanOpenedEmail();
-    }, 1000);
+  function scheduleCheck(delay = 300) {
+    clearTimeout(scanTimer);
+
+    scanTimer = setTimeout(() => {
+      checkEmail();
+    }, delay);
   }
 
-  const observer = new MutationObserver(() => {
-    scheduleScan();
+  // ============================================
+  // 10. GMAIL NAVIGATION EVENTS
+  // ============================================
+
+  window.addEventListener("hashchange", () => {
+    const newRoute = getRoute();
+
+    if (newRoute !== currentRoute) {
+      currentRoute = newRoute;
+      routeChangedAt = Date.now();
+
+      resetForNewRoute();
+
+      scheduleCheck(200);
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    scheduleCheck(200);
+  });
+
+  // ============================================
+  // 11. TAB VISIBILITY / FOCUS
+  // ============================================
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      log("Gmail tab active. Checking current email.");
+
+      scheduleCheck(100);
+    }
+  });
+
+  window.addEventListener("focus", () => {
+    scheduleCheck(100);
+  });
+
+  window.addEventListener("pageshow", () => {
+    scheduleCheck(100);
+  });
+
+  // ============================================
+  // 12. GMAIL DOM OBSERVER
+  // ============================================
+
+  observer = new MutationObserver(mutations => {
+    // Ignore mutations generated by our own panel.
+    const relevantMutation = mutations.some(mutation => {
+      const target = mutation.target;
+
+      if (
+        target instanceof Element &&
+        target.closest(`#${PANEL_ID}`)
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+
+    if (relevantMutation) {
+      scheduleCheck(300);
+    }
   });
 
   observer.observe(document.body, {
@@ -397,6 +675,24 @@
     characterData: true
   });
 
-  // Initial scan after Gmail loads.
-  setTimeout(scanOpenedEmail, 1500);
+  // ============================================
+  // 13. LIGHTWEIGHT FALLBACK CHECK
+  // ============================================
+
+  // Detect navigation when Gmail updates its internal
+  // state without a reliable mutation/hash event.
+  periodicCheck = setInterval(() => {
+    if (document.visibilityState !== "hidden") {
+      checkEmail();
+    }
+  }, 1200);
+
+  // ============================================
+  // 14. INITIALIZE
+  // ============================================
+
+  log("Gmail scanner initialized.");
+
+  scheduleCheck(1000);
+
 })();
