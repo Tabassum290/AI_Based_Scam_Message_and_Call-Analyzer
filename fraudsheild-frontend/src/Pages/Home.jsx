@@ -46,39 +46,101 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 md:px-10">
-      <section className="grid items-start gap-8 xl:grid-cols-[1.05fr_.95fr]">
-        <div>
-          <h1 className="font-display text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-            Got a strange message? Check it before you reply.
-          </h1>
-          <p className="mt-4 max-w-[46ch] text-lg opacity-70">
-            Checkpoint scans messages and screenshots for the tricks scammers use, and tells you in plain words what looks wrong.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/scan" className="btn btn-primary text-white ">Scan a message</Link>
-            <Link to="/about" className="btn btn-outline">About us</Link>
-          </div>
+    
+<section className=" bg-base-200 px-6 py-8 text-center ">
+
+  {/* Hero Content */}
+  <div className="mx-auto max-w-3xl">
+
+    <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+      <span className="h-2 w-2 rounded-full bg-success"></span>
+      AI-Powered Scam Protection
+    </div>
+
+    <h1 className="font-display text-4xl font-bold leading-tight tracking-tight md:text-6xl">
+      Stay Safe from
+      <span className="block text-primary">Digital Scams.</span>
+    </h1>
+
+    <p className="mx-auto mt-5 max-w-2xl text-base leading-7 opacity-70 md:text-lg">
+      Protect yourself from online fraud. Check suspicious messages
+      and emails, and report scams to help others stay safe.
+    </p>
+
+    <div className="mt-7 flex justify-center gap-3">
+      <Link to="/scan" className="btn btn-primary text-white">
+        Start Checking →
+      </Link>
+
+      <Link to="/about" className="btn btn-outline">
+        Learn More
+      </Link>
+    </div>
+
+  </div>
+
+  {/* Feature Cards */}
+  <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+    <Link to="/scan" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
+      <div className="card-body items-center text-center">
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
+          💬
         </div>
+        <h3 className="font-display font-bold">Message Checker</h3>
+        <p className="text-sm opacity-60">
+          Check suspicious messages
+        </p>
+      </div>
+    </Link>
 
-        {/* <div className="card border border-base-300 bg-base-100">
-          <div className="card-body">
-            <h2 className="font-display text-lg font-bold">Try it now</h2>
-            <label htmlFor="heroMsg" className="text-sm font-semibold">Paste a message</label>
-            <textarea id="heroMsg" value={message} onChange={(e) => setMessage(e.target.value)}
-              placeholder="Paste an SMS, email or chat message" className="textarea textarea-bordered min-h-28 w-full" />
-            {error && <p role="alert" className="text-sm text-error">{error}</p>}
-            <div className="flex flex-wrap gap-3">
-              <button className="btn btn-primary" onClick={handleCheck} disabled={loading}>
-                {loading ? "Checking…" : "Check this message"}
-              </button>
-              <button className="btn btn-outline" onClick={() => setMessage(SAMPLE)}>Use a sample scam</button>
-            </div>
-            {result && <ScanResult result={result} text={message} />}
-          </div>
-        </div> */}
-      </section>
+    <Link to="/email" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
+      <div className="card-body items-center text-center">
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
+          ✉️
+        </div>
+        <h3 className="font-display font-bold">Email Checker</h3>
+        <p className="text-sm opacity-60">
+          Detect phishing emails
+        </p>
+      </div>
+    </Link>
 
-      <h2 className="font-display mb-4 mt-10 text-xl font-bold">Three ways to stay safe</h2>
+    <Link to="/reports" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
+      <div className="card-body items-center text-center">
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
+          🚩
+        </div>
+        <h3 className="font-display font-bold">Message Report</h3>
+        <p className="text-sm opacity-60">
+          Report scam messages
+        </p>
+      </div>
+    </Link>
+
+    <Link to="/email-reports" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
+      <div className="card-body items-center text-center">
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
+          📩
+        </div>
+        <h3 className="font-display font-bold">Email Report</h3>
+        <p className="text-sm opacity-60">
+          Report scam emails
+        </p>
+      </div>
+    </Link>
+
+  </div>
+
+  <p className="mt-8 text-sm font-medium opacity-60">
+    Think Before You Click. Stay Protected.
+  </p>
+
+</section>
+
+
+
+      <h2 className="font-display mb-4 mt-10 text-xl font-bold">Ways to stay safe</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {FEATURES.map((f) => (
           <Link key={f.title} to={f.to} className="card border border-base-300 bg-base-100 transition-colors hover:border-primary">
