@@ -48,20 +48,6 @@ export const getEmailHistory = (limit = 100) =>
   request(`/api/email-history?limit=${limit}`);
 
 // ==========================================
-// EXISTING OCR API
-// ==========================================
-
-export const ocrImage = (file) => {
-  const form = new FormData();
-  form.append("file", file);
-
-  return request("/api/ocr", {
-    method: "POST",
-    body: form,
-  });
-};
-
-// ==========================================
 // REPORT APIs
 // ==========================================
 

@@ -1,27 +1,90 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { getStats, getReports, createReport } from "../Api";
 
 const Ctx = createContext(null);
+
 export const useApp = () => useContext(Ctx);
 
-export const WEEK = [4, 7, 5, 9, 6, 3, 8]; // demo data: scams caught Mon–Sun
-
-const SEED_CHECKS = [
-  { id: 1, type: "Message", summary: "Your bank account is locked. Verify now…", score: 88 },
-  { id: 2, type: "Screenshot", summary: "Customer care: send money to unlock…", score: 72 },
-  { id: 3, type: "Message", summary: "Hi, your parcel is at the depot", score: 34 },
-  { id: 4, type: "Message", summary: "See you at 6 tonight?", score: 3 },
-];
-const SEED_REPORTS = [
-  { id: 1, type: "Phishing message", source: "pay-verify.example", status: "Under review" },
-  { id: 2, type: "Impersonation call", source: "+1 555 0142", status: "Confirmed" },
-];
-
 export function AppProvider({ children }) {
-  const [checks, setChecks] = useState(SEED_CHECKS);
-  const [reports, setReports] = useState(SEED_REPORTS);
+  const [checks, setChecks] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [stats, setStats] = useState(null);
 
-  const addCheck = (c) => setChecks((p) => [{ id: Date.now(), ...c }, ...p]);
-  const addReport = (r) => setReports((p) => [{ id: Date.now(), status: "Under review", ...r }, ...p]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  return <Ctx.Provider value={{ checks, reports, addCheck, addReport }}>{children}</Ctx.Provider>;
+  const refreshData = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const [statsData, reportsData] = await Promise.all([
+        getStats(),
+        getReports(),
+      ]);
+
+      setStats(statsData);
+      setChecks(statsData?.recent || []);
+      setReports(
+        Array.isArray(reportsData)
+          ? reportsData
+          : reportsData?.reports || []
+      );
+
+    } catch (err) {
+      console.error("Failed to load data:", err);
+      setError("Failed to load data from server.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    refreshData();
+  }, []);
+
+  const addCheck = async (c) => {
+    setChecks((prev) => [c, ...prev]);
+
+    try {
+      const data = await getStats();
+      setStats(data);
+      setChecks(data?.recent || []);
+    } catch (err) {
+      console.error("Failed to refresh stats:", err);
+    }
+  };
+
+  const addReport = async (r) => {
+    try {
+      const savedReport = await createReport(r);
+
+      const newReport =
+        savedReport?.report || savedReport;
+
+      setReports((prev) => [newReport, ...prev]);
+
+      return newReport;
+
+    } catch (err) {
+      console.error("Failed to save report:", err);
+      throw err;
+    }
+  };
+
+  return (
+    <Ctx.Provider
+      value={{
+        checks,
+        reports,
+        stats,
+        loading,
+        error,
+        addCheck,
+        addReport,
+        refreshData,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
 }

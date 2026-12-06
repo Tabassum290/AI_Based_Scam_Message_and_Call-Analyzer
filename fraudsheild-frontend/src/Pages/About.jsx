@@ -87,7 +87,7 @@ export default function About() {
 
       {/* About Introduction */}
       <section className="max-w-4xl">
-        <p className="text-sm font-bold uppercase tracking-widest text-primary">
+        <p className="text-2xl font-bold uppercase tracking-widest text-primary">
           About FraudShield
         </p>
 

@@ -1,6 +1,4 @@
-
 import { Routes, Route } from "react-router-dom";
-
 import Home from "./Pages/Home";
 import Dashboard from "./Pages/Dashboard";
 import Reports from "./Pages/Reports";
