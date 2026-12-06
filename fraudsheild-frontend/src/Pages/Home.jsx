@@ -80,7 +80,7 @@ export default function Home() {
   </div>
 
   {/* Feature Cards */}
-  <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {/* <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
     <Link to="/scan" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
       <div className="card-body items-center text-center">
@@ -130,7 +130,7 @@ export default function Home() {
       </div>
     </Link>
 
-  </div>
+  </div> */}
 
   <p className="mt-8 text-sm font-medium opacity-60">
     Think Before You Click. Stay Protected.
@@ -138,6 +138,125 @@ export default function Home() {
 
 </section>
 
+
+{/* Quick Protection Tools */}
+<section className="mt-14">
+
+  <div className="mb-7 text-center">
+    <p className="text-lg font-semibold uppercase tracking-widest text-primary">
+      Our Services
+    </p>
+
+    <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+      Quick Protection Tools
+    </h2>
+
+    <p className="mx-auto mt-3 max-w-xl text-sm opacity-70 md:text-base">
+      Choose a tool to check suspicious content or report
+      potential scams and help protect others.
+    </p>
+  </div>
+
+  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+    {/* Message Checker */}
+    <Link
+      to="/scan"
+      className="group card border border-base-300 bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg"
+    >
+      <div className="card-body">
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-2xl transition group-hover:bg-primary group-hover:text-white">
+          💬
+        </div>
+
+        <h3 className="mt-2 font-display text-lg font-bold">
+          Message Checker
+        </h3>
+
+        <p className="text-sm opacity-70">
+          Analyze suspicious SMS and chat messages to identify possible scams.
+        </p>
+
+        <div className="mt-2 font-semibold text-primary">
+          Check Message →
+        </div>
+      </div>
+    </Link>
+
+    {/* Email Checker */}
+    <Link
+      to="/email-scan"
+      className="group card border border-base-300 bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg"
+    >
+      <div className="card-body">
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-2xl transition group-hover:bg-primary group-hover:text-white">
+          ✉️
+        </div>
+
+        <h3 className="mt-2 font-display text-lg font-bold">
+          Email Checker
+        </h3>
+
+        <p className="text-sm opacity-70">
+          Check suspicious emails for phishing attempts and fraudulent content.
+        </p>
+
+        <div className="mt-2 font-semibold text-primary">
+          Check Email →
+        </div>
+      </div>
+    </Link>
+
+    {/* Message Report */}
+    <Link
+      to="/reports"
+      className="group card border border-base-300 bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg"
+    >
+      <div className="card-body">
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-2xl transition group-hover:bg-primary group-hover:text-white">
+          🚩
+        </div>
+
+        <h3 className="mt-2 font-display text-lg font-bold">
+          Message Report
+        </h3>
+
+        <p className="text-sm opacity-70">
+          Report suspicious messages and help others stay aware of scams.
+        </p>
+
+        <div className="mt-2 font-semibold text-primary">
+          Report Message →
+        </div>
+      </div>
+    </Link>
+
+    {/* Email Report */}
+    <Link
+      to="/email-history"
+      className="group card border border-base-300 bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg"
+    >
+      <div className="card-body">
+        <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-2xl transition group-hover:bg-primary group-hover:text-white">
+          📩
+        </div>
+
+        <h3 className="mt-2 font-display text-lg font-bold">
+          Email History
+        </h3>
+
+        <p className="text-sm opacity-70">
+          Submit suspicious emails to help identify email-based fraud.
+        </p>
+
+        <div className="mt-2 font-semibold text-primary">
+          Email History →
+        </div>
+      </div>
+    </Link>
+
+  </div>
+</section>
 
 
       <h2 className="font-display mb-4 mt-10 text-xl font-bold">Ways to stay safe</h2>
