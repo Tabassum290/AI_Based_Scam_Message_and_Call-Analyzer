@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import ScanResult from "./ScanResult";
+import img from "../assets/images.jpg";
 import { useApp } from "./AppProvider";
 import { scanText, toSegments } from "../Api";
 
@@ -114,97 +114,56 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 md:px-10">
-    
-<section className=" bg-base-200 px-6 py-8 text-center ">
+  
+<section className="bg-base-200 px-6 py-8">
+  <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2">
 
-  {/* Hero Content */}
-  <div className="mx-auto max-w-3xl">
+    {/* Left Side - Hero Content */}
+    <div className="text-center md:text-left">
 
-    <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
-      <span className="h-2 w-2 rounded-full bg-success"></span>
-      AI-Powered Scam Protection
+      <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+        <span className="h-2 w-2 rounded-full bg-success"></span>
+        AI-Powered Scam Protection
+      </div>
+
+      <h1 className="font-display text-4xl font-bold leading-tight tracking-tight md:text-5xl lg:text-6xl">
+        Stay Safe from
+        <span className="block text-primary">Digital Scams.</span>
+      </h1>
+
+      <p className="mt-5 max-w-xl text-base leading-7 opacity-70 md:text-lg">
+        Protect yourself from online fraud. Check suspicious messages
+        and emails, and report scams to help others stay safe.
+      </p>
+
+      <div className="mt-7 flex flex-wrap justify-center gap-3 md:justify-start">
+        <Link to="/scan" className="btn btn-primary text-white">
+          Start Checking →
+        </Link>
+
+        <Link to="/about" className="btn btn-outline">
+          Learn More
+        </Link>
+      </div>
+
+      <p className="mt-8 text-sm font-medium opacity-60">
+        Think Before You Click. Stay Protected.
+      </p>
+
     </div>
 
-    <h1 className="font-display text-4xl font-bold leading-tight tracking-tight md:text-6xl">
-      Stay Safe from
-      <span className="block text-primary">Digital Scams.</span>
-    </h1>
-
-    <p className="mx-auto mt-5 max-w-2xl text-base leading-7 opacity-70 md:text-lg">
-      Protect yourself from online fraud. Check suspicious messages
-      and emails, and report scams to help others stay safe.
-    </p>
-
-    <div className="mt-7 flex justify-center gap-3">
-      <Link to="/scan" className="btn btn-primary text-white">
-        Start Checking →
-      </Link>
-
-      <Link to="/about" className="btn btn-outline">
-        Learn More
-      </Link>
+    {/* Right Side - Banner Image */}
+    <div className="flex justify-center md:justify-end">
+      <img
+        src={img}
+        alt="FraudShield Scam Protection"
+        className=" w-full max-w-lg object-cover shadow-xl md:h-96"
+      />
     </div>
 
   </div>
-
-  {/* Feature Cards */}
-  {/* <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
-    <Link to="/scan" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
-      <div className="card-body items-center text-center">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
-          💬
-        </div>
-        <h3 className="font-display font-bold">Message Checker</h3>
-        <p className="text-sm opacity-60">
-          Check suspicious messages
-        </p>
-      </div>
-    </Link>
-
-    <Link to="/email" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
-      <div className="card-body items-center text-center">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
-          ✉️
-        </div>
-        <h3 className="font-display font-bold">Email Checker</h3>
-        <p className="text-sm opacity-60">
-          Detect phishing emails
-        </p>
-      </div>
-    </Link>
-
-    <Link to="/reports" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
-      <div className="card-body items-center text-center">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
-          🚩
-        </div>
-        <h3 className="font-display font-bold">Message Report</h3>
-        <p className="text-sm opacity-60">
-          Report scam messages
-        </p>
-      </div>
-    </Link>
-
-    <Link to="/email-reports" className="card border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:border-primary">
-      <div className="card-body items-center text-center">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl">
-          📩
-        </div>
-        <h3 className="font-display font-bold">Email Report</h3>
-        <p className="text-sm opacity-60">
-          Report scam emails
-        </p>
-      </div>
-    </Link>
-
-  </div> */}
-
-  <p className="mt-8 text-sm font-medium opacity-60">
-    Think Before You Click. Stay Protected.
-  </p>
-
 </section>
+
 
 
 {/* Quick Protection Tools */}
@@ -477,35 +436,236 @@ export default function Home() {
 </section>
 
 
+{/* Ways to Stay Safe */}
+<section className="mt-20">
 
-      <h2 className="font-display mb-4 mt-10 text-xl font-bold">Ways to stay safe</h2>
-      <div className="grid gap-4 md:grid-cols-3">
-        {FEATURES.map((f) => (
-          <Link key={f.title} to={f.to} className="card border border-base-300 bg-base-100 transition-colors hover:border-primary">
-            <div className="card-body">
-              <h3 className="font-display text-base font-bold">{f.title}</h3>
-              <p className="text-sm opacity-70">{f.text}</p>
-            </div>
-          </Link>
-        ))}
+  <div className="mb-10 text-center">
+    <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-success/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-success">
+      🛡️ Stay Protected
+    </div>
+
+    <h2 className="font-display text-3xl font-bold md:text-4xl">
+      Three Ways to Stay Safe
+    </h2>
+
+    <p className="mx-auto mt-4 max-w-xl text-sm leading-7 opacity-65 md:text-base">
+      A few smart habits can protect you from online fraud.
+      Stay alert, protect your information and take action.
+    </p>
+  </div>
+
+  <div className="grid gap-5 md:grid-cols-3">
+
+    {/* Verify */}
+    <div className="group rounded-2xl border border-base-300 bg-base-100 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg">
+      <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl transition group-hover:scale-110">
+        🔍
       </div>
 
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
-        <div className="card border border-base-300 bg-base-100"><div className="card-body">
-          <h2 className="font-display text-lg font-bold">How a check works</h2>
-          <ol className="mt-2 grid list-decimal gap-3 pl-5">
-            {STEPS.map(([b, r]) => <li key={b}><b>{b}</b> {r}</li>)}
-          </ol>
-        </div></div>
-        <div className="card border border-base-300 bg-base-100"><div className="card-body">
-          <h2 className="font-display text-lg font-bold">Four rules that stop most scams</h2>
-          <ul className="mt-2 grid list-disc gap-3 pl-5">{TIPS.map((t) => <li key={t}>{t}</li>)}</ul>
-        </div></div>
-      </div>
+      <span className="text-xs font-bold uppercase tracking-widest text-primary">
+        Step 01
+      </span>
 
-      <p className="mt-8 text-sm opacity-70">
-        Checkpoint gives guidance, not a guarantee. If you’ve already lost money, contact your bank straight away.
+      <h3 className="mt-2 font-display text-xl font-bold">
+        Verify Before You Trust
+      </h3>
+
+      <p className="mt-3 text-sm leading-6 opacity-65">
+        Don't trust unexpected messages or emails without checking them first.
       </p>
+
+      <ul className="mt-5 space-y-3 text-sm">
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Check suspicious messages and emails.
+        </li>
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Verify links and sender details.
+        </li>
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Confirm through official sources.
+        </li>
+      </ul>
+    </div>
+
+    {/* Protect */}
+    <div className="group rounded-2xl border border-base-300 bg-base-100 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg">
+      <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl transition group-hover:scale-110">
+        🔐
+      </div>
+
+      <span className="text-xs font-bold uppercase tracking-widest text-primary">
+        Step 02
+      </span>
+
+      <h3 className="mt-2 font-display text-xl font-bold">
+        Protect Your Information
+      </h3>
+
+      <p className="mt-3 text-sm leading-6 opacity-65">
+        Keep your personal and financial information safe from scammers.
+      </p>
+
+      <ul className="mt-5 space-y-3 text-sm">
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Never share OTP, PIN or passwords.
+        </li>
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Avoid unknown links and attachments.
+        </li>
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Use strong and unique passwords.
+        </li>
+      </ul>
+    </div>
+
+    {/* Report */}
+    <div className="group rounded-2xl border border-base-300 bg-base-100 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg">
+      <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-3xl transition group-hover:scale-110">
+        🚩
+      </div>
+
+      <span className="text-xs font-bold uppercase tracking-widest text-primary">
+        Step 03
+      </span>
+
+      <h3 className="mt-2 font-display text-xl font-bold">
+        Take Action & Report
+      </h3>
+
+      <p className="mt-3 text-sm leading-6 opacity-65">
+        Help stop online fraud by reporting suspicious activities.
+      </p>
+
+      <ul className="mt-5 space-y-3 text-sm">
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Don't respond to suspicious requests.
+        </li>
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Save evidence of suspicious activity.
+        </li>
+        <li className="flex gap-2">
+          <span className="text-success">✓</span>
+          Report scams to help others stay safe.
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+{/* Final CTA */}
+{/* <section className="mt-16 overflow-hidden rounded-3xl bg-primary px-6 py-12 text-center text-primary-content md:py-16">
+
+  <div className="mx-auto max-w-2xl">
+    <div className="mb-4 text-4xl">🛡️</div>
+
+    <h2 className="font-display text-3xl font-bold md:text-4xl">
+      Think Before You Click.
+      <span className="block">Stay Protected.</span>
+    </h2>
+
+    <p className="mx-auto mt-4 max-w-xl text-sm leading-7 opacity-80 md:text-base">
+      One careful check can prevent a costly mistake.
+      Use FraudShield to identify suspicious messages and emails.
+    </p>
+
+    <div className="mt-7 flex flex-wrap justify-center gap-3">
+      <Link
+        to="/scan"
+        className="btn border-0 bg-white text-primary hover:bg-base-200"
+      >
+        Check a Message →
+      </Link>
+
+      <Link
+        to="/email"
+        className="btn btn-outline border-white/60 text-white hover:bg-white hover:text-primary"
+      >
+        Check an Email
+      </Link>
+    </div>
+  </div>
+</section> */}
+
+
+{/* Footer */}
+<footer className="mt-16 border-t border-base-300 pt-10">
+
+  <div className="grid gap-10 pb-10 md:grid-cols-2 lg:grid-cols-4">
+
+    {/* Brand */}
+    <div>
+      <Link to="/" className="font-display text-2xl font-bold">
+        <span className="text-primary">Fraud</span>Shield
+      </Link>
+
+      <p className="mt-4 max-w-xs text-sm leading-6 opacity-65">
+        Your digital safety companion. Detect suspicious messages,
+        identify phishing emails and help prevent online fraud.
+      </p>
+
+      <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-2 text-xs font-semibold text-success">
+        <span className="h-2 w-2 rounded-full bg-success"></span>
+        Stay Alert. Stay Safe.
+      </div>
+    </div>
+
+    {/* Quick Links */}
+    <div>
+      <h3 className="mb-4 font-display font-bold">Quick Links</h3>
+
+      <div className="flex flex-col gap-3 text-sm opacity-70">
+        <Link to="/" className="hover:text-primary">Home</Link>
+        <Link to="/dashboard" className="hover:text-primary">Dashboard</Link>
+        <Link to="/about" className="hover:text-primary">About Us</Link>
+      </div>
+    </div>
+
+    {/* Protection Tools */}
+    <div>
+      <h3 className="mb-4 font-display font-bold">Protection Tools</h3>
+
+      <div className="flex flex-col gap-3 text-sm opacity-70">
+        <Link to="/scan" className="hover:text-primary">Message Checker</Link>
+        <Link to="/email" className="hover:text-primary">Email Checker</Link>
+        <Link to="/reports" className="hover:text-primary">Message Reports</Link>
+        <Link to="/email-reports" className="hover:text-primary">Email Reports</Link>
+      </div>
+    </div>
+
+    {/* Safety */}
+    <div>
+      <h3 className="mb-4 font-display font-bold">Stay Safe Online</h3>
+
+      <p className="text-sm leading-6 opacity-65">
+        Always verify unexpected requests, protect your personal
+        information and report suspicious activities.
+      </p>
+
+      <p className="mt-4 text-sm font-semibold text-primary">
+        Your Safety Matters.
+      </p>
+    </div>
+
+  </div>
+
+  <div className="flex flex-col items-center text-center justify-between gap-3 border-t border-base-300 py-6 text-center text-xs opacity-60 md:flex-row md:text-left">
+    <p>© {new Date().getFullYear()} FraudShield. All rights reserved.</p>
+
+    <p>Built to make the digital world safer.</p>
+  </div>
+
+</footer>
+
     </main>
   );
 }
