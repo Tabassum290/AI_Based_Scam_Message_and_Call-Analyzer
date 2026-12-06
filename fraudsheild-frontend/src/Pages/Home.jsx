@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import img from "../assets/images.jpg";
+import img from "../assets/images.jpeg";
 import { useApp } from "./AppProvider";
 import { scanText, toSegments } from "../Api";
 
@@ -27,63 +27,54 @@ const SCAM_LIBRARY = [
     icon: "🏦",
     tag: "Banking Fraud",
     example: "Your bank account will be blocked today. Verify your account immediately.",
-    warning: "Never share your OTP, PIN or banking password."
   },
   {
     title: "Mobile Money Fraud",
     icon: "📱",
     tag: "Financial Fraud",
     example: "You received 5,000 BDT by mistake. Send it back to this number.",
-    warning: "Verify every transaction through your official mobile banking app."
   },
   {
     title: "Prize & Lottery Scam",
     icon: "🎁",
     tag: "Prize Fraud",
     example: "Congratulations! You won 1,00,000 BDT. Pay a fee to claim your prize.",
-    warning: "Never pay an advance fee to receive an unexpected prize."
   },
   {
     title: "Job Scam",
     icon: "💼",
     tag: "Employment Fraud",
     example: "Earn 5,000 BDT daily from home. Pay a registration fee to get started.",
-    warning: "Verify the employer and never pay money to secure a job."
   },
   {
     title: "Loan & Investment Fraud",
     icon: "💰",
     tag: "Financial Fraud",
     example: "Invest 2,000 BDT today and get guaranteed 20,000 BDT tomorrow.",
-    warning: "Be careful with guaranteed returns and upfront loan fees."
   },
   {
     title: "Government Impersonation",
     icon: "🏛️",
     tag: "Identity Fraud",
     example: "Your national ID has been suspended. Pay a penalty immediately.",
-    warning: "Verify official notices through trusted government channels."
   },
   {
     title: "Parcel Delivery Scam",
     icon: "📦",
     tag: "Delivery Fraud",
     example: "Your parcel is on hold. Pay a small delivery fee to receive it.",
-    warning: "Check delivery status through the courier's official website."
   },
   {
     title: "Romance & Sextortion",
     icon: "❤️",
     tag: "Personal Safety",
     example: "Send money now or I will share your private photos with everyone.",
-    warning: "Never send money under threats. Save evidence and report the incident."
   },
   {
     title: "Legitimate Message",
     icon: "✅",
     tag: "Safe Category",
     example: "Your appointment is confirmed for tomorrow at 10 AM.",
-    warning: "Still verify unexpected requests through official channels."
   }
 ];
 
@@ -400,22 +391,6 @@ export default function Home() {
                 "{scam.example}"
               </p>
             </div>
-
-            {/* Safety Tip */}
-            <div className={`mt-4 rounded-xl p-4 ${
-              isLegit ? "bg-success/10" : "bg-warning/10"
-            }`}>
-              <p className={`mb-1 text-xs font-bold ${
-                isLegit ? "text-success" : "text-warning"
-              }`}>
-                {isLegit ? "✓ REMEMBER" : "🛡️ STAY PROTECTED"}
-              </p>
-
-              <p className="text-xs leading-5">
-                {scam.warning}
-              </p>
-            </div>
-
           </div>
         </article>
       );

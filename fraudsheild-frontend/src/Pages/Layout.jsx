@@ -5,7 +5,7 @@ import { NavLink, Outlet } from "react-router-dom";
 const LINKS = [
   ["/", "Home"],
   ["/dashboard", "Dashboard"],
-  ["/scan", "Messages"],
+  ["/scan", "Message Scanner"],
   ["/email-scan", "Email Scanner"],
   ["/email-history", "Email History"],
   ["/reports", "Reports"],

@@ -208,7 +208,7 @@ export default function Email() {
 
               <button
                 type="submit"
-                className="btn btn-primary h-12 flex-1 text-base"
+                className="btn btn-primary text-blue-800 border border-blue-900 h-12 flex-1 text-base"
                 disabled={loading || !body.trim()}
               >
                 {loading ? (
