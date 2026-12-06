@@ -2,7 +2,7 @@
 {
   "manifest_version": 3,
   "name": "FraudShield - Gmail Email Scanner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Automatically scans opened Gmail emails using the local FraudShield AI model.",
 
   "permissions": [
@@ -11,7 +11,8 @@
 
   "host_permissions": [
     "https://mail.google.com/*",
-    "http://127.0.0.1:8000/*"
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*"
   ],
 
   "background": {
@@ -26,7 +27,8 @@
       "js": [
         "content.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "world": "ISOLATED"
     }
   ],
 

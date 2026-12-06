@@ -1,5 +1,4 @@
-# FraudShield
-
+# FraudShiel
 FraudShield is an AI-based scam detection project with separate workflows for suspicious messages and email content. The project includes a web frontend, a Python API backend, MongoDB-backed scan history, and a Chrome extension that scans the currently opened Gmail message.
 
 > **Important:** Model predictions are estimates, not guarantees. A `LEGITIMATE` result does not prove that a message is safe, and a high scam score is not a calibrated real-world probability.
