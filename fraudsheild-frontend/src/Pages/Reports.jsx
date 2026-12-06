@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { createReport, getReports } from "../Api";
@@ -105,12 +106,14 @@ export default function Reports() {
       });
 
       setReports((prev) => [saved, ...prev]);
+
       setForm({
         type: TYPES[0],
         source: "",
         amount: "",
         description: "",
       });
+
       setDone(true);
     } catch (e) {
       setError(
@@ -130,6 +133,7 @@ export default function Reports() {
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 md:px-10">
       <h1 className="font-display text-3xl font-bold">Fraud reports</h1>
+
       <p className="mb-6 mt-1 opacity-70">
         Report a scam so others can be warned.
       </p>
@@ -143,6 +147,7 @@ export default function Reports() {
             <label htmlFor="rtype" className="mt-2 text-sm font-semibold">
               What happened?
             </label>
+
             <select
               id="rtype"
               value={form.type}
@@ -157,6 +162,7 @@ export default function Reports() {
             <label htmlFor="rsrc" className="mt-2 text-sm font-semibold">
               Sender, number, or website
             </label>
+
             <input
               id="rsrc"
               value={form.source}
@@ -168,6 +174,7 @@ export default function Reports() {
             <label htmlFor="ramt" className="mt-2 text-sm font-semibold">
               Money lost (optional)
             </label>
+
             <input
               id="ramt"
               type="number"
@@ -181,6 +188,7 @@ export default function Reports() {
             <label htmlFor="rdesc" className="mt-2 text-sm font-semibold">
               What did they say or do?
             </label>
+
             <textarea
               id="rdesc"
               value={form.description}
@@ -194,10 +202,6 @@ export default function Reports() {
               </p>
             )}
 
-<<<<<<< HEAD
-            <button className="btn btn-primary mt-2 w-fit text-blue-900 border border-blue-900 px-2" onClick={submit} disabled={saving}>
-              {saving ? "Submitting…" : "Submit Report"}
-=======
             {done && (
               <p role="status" className="text-sm text-success">
                 Report submitted. Thank you for helping others.
@@ -210,7 +214,6 @@ export default function Reports() {
               disabled={saving}
             >
               {saving ? "Submitting..." : "Submit Report"}
->>>>>>> 4b24b03 (Add search and filters to reports page)
             </button>
           </div>
         </div>
@@ -327,9 +330,11 @@ export default function Reports() {
                     {filteredReports.map((r) => (
                       <tr key={r.id}>
                         <td>{r.type}</td>
+
                         <td className="break-all">
                           {r.source || "Not given"}
                         </td>
+
                         <td>
                           <span
                             className={`badge badge-outline ${
